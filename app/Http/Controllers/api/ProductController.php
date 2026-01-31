@@ -3,6 +3,9 @@
 namespace App\Http\Controllers\api;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Product\PatchRequest;
+use App\Http\Requests\Product\StoreRequest;
+use App\Http\Requests\Product\UpdateRequest;
 use App\Models\Product;
 use Illuminate\Http\Request;
 
@@ -19,9 +22,11 @@ class ProductController extends Controller
     /**
      * Store a newly created resource in storage.
      */
-    public function store(Request $request)
+    public function store(StoreRequest $request)
     {
-        //
+        $data = $request->validated();
+
+        return Product::create($data)->toResource()->resolve();
     }
 
     /**
@@ -37,9 +42,15 @@ class ProductController extends Controller
     /**
      * Update the specified resource in storage.
      */
-    public function update(Request $request, string $id)
+    public function update(UpdateRequest $request, string $id)
     {
-        //
+        $product = Product::find($id);
+        
+        if (!$product) return response(status: 404);
+
+        $product->update($request->validated());
+
+        return $product->toResource()->resolve();
     }
 
     /**
@@ -47,6 +58,12 @@ class ProductController extends Controller
      */
     public function destroy(string $id)
     {
-        //
+        $product = Product::find($id);
+
+        if (!$product) return response(status: 404);
+
+        $product->delete(); 
+        
+        return response(status: 200);
     }
 }
